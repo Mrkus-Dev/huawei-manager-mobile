@@ -1,0 +1,22 @@
+name: Upstream mirror metadata
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify package metadata and attribution
+        run: |
+          node -e "const a=require('./package.json'),b=require('./package-lock.json');if(!a.name||!a.version||!b.lockfileVersion||!b.packages?.[''])process.exit(1);console.log('Manifest and lock metadata available')"
+          test -s LICENSE
+          test -s app.config.ts
+          test -s index.js
